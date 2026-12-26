@@ -1,219 +1,342 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binance Agent Desk — Risk-Guarded Execution &amp; MCP Terminal</title>
-  <meta name="description" content="Local-first, risk-guarded Binance USDT-M Futures execution terminal, real-time WebSocket cockpit, and standard MCP server for AI trading agents." />
+  <title>Binance Agent Desk — 让你的 AI 真正帮你盯盘、控险、交易</title>
+  <meta name="description" content="给 Claude / Cursor / Codex / Antigravity 装上一套带物理安全锁的币安合约交易终端。60 秒一键安装，默认只读与测试网起步。" />
   <style>
     :root {
-      --bg: #16191f;
-      --surface: #1b1f26;
-      --card: #20242c;
+      --bg: #07090d;
+      --bg-elev: #0d1118;
+      --card: rgba(20, 25, 34, 0.78);
+      --card-solid: #111620;
       --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text: #dce1e8;
-      --muted: #8e98a8;
-      --dim: #636d7c;
-      --green: #5ab38d;
-      --rose: #d17580;
-      --amber: #d4a964;
-      --cyan: #6da9cf;
-      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --border-hi: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fb;
+      --muted: #98a4b8;
+      --dim: #667389;
+      --gold: #f0b90b;
+      --emerald: #00e599;
+      --rose: #ff5c77;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", "Microsoft YaHei", "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(900px 520px at 50% -80px, rgba(240, 185, 11, 0.11), transparent 62%),
+        radial-gradient(720px 460px at 85% 18%, rgba(0, 229, 153, 0.09), transparent 60%),
+        var(--bg);
       color: var(--text);
       font-family: var(--sans);
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
 
-    /* Top Nav */
+    /* Nav */
     header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(22, 25, 31, 0.88);
-      backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(7, 9, 13, 0.78);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      height: 60px; gap: 16px;
+      height: 64px; gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
-    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: var(--muted); }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 16px; letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 11px; height: 11px; transform: rotate(45deg);
+      background: linear-gradient(135deg, var(--gold), var(--emerald));
+      border-radius: 2px; box-shadow: 0 0 14px rgba(240, 185, 11, 0.55);
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
-    .lang-btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--border-strong);
-      border-radius: 6px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; font-family: var(--sans);
+    .nav-cta {
+      padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      background: rgba(240, 185, 11, 0.14); color: var(--gold);
+      border: 1px solid rgba(240, 185, 11, 0.35);
     }
-    .lang-btn:hover { border-color: var(--muted); }
+    .nav-cta:hover { background: rgba(240, 185, 11, 0.22); color: #ffd44d; }
+    .lang-btn {
+      background: var(--card-solid); color: var(--text);
+      border: 1px solid var(--border-hi); border-radius: 7px;
+      padding: 5px 11px; font-size: 12.5px; cursor: pointer; font-family: var(--sans);
+    }
+    .lang-btn:hover { border-color: var(--gold); }
 
     /* Hero */
-    .hero { padding: 72px 0 48px; }
-    .eyebrow {
+    .hero { padding: 78px 0 56px; text-align: center; }
+    .pill {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border-strong); background: var(--surface);
-      font-size: 12px; color: var(--muted); margin-bottom: 20px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(0, 229, 153, 0.09);
+      border: 1px solid rgba(0, 229, 153, 0.28);
+      color: var(--emerald); font-size: 12.5px; font-weight: 600;
+      margin-bottom: 24px;
     }
-    .eyebrow span { color: var(--green); font-weight: 600; }
+    .pill-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
     h1 {
-      font-size: clamp(32px, 5vw, 52px); line-height: 1.12;
-      font-weight: 650; letter-spacing: -0.03em; max-width: 780px; margin-bottom: 18px;
+      font-size: clamp(34px, 5.4vw, 60px); line-height: 1.14;
+      font-weight: 800; letter-spacing: -0.03em;
+      max-width: 880px; margin: 0 auto 20px;
+      background: linear-gradient(180deg, #ffffff 35%, #b8c4d9 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .lead {
-      font-size: 17px; color: var(--muted); max-width: 680px; margin-bottom: 28px;
+      font-size: clamp(16px, 2vw, 19px); color: var(--muted);
+      max-width: 700px; margin: 0 auto 32px;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 48px; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 500;
-      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
-      transition: border-color 0.15s ease, background 0.15s ease;
+      padding: 13px 24px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      border: 1px solid var(--border-hi); background: var(--card-solid); color: var(--text);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .btn:hover { border-color: var(--muted); background: #262b35; }
-    .btn-primary { background: var(--text); color: #12151a; border-color: var(--text); }
-    .btn-primary:hover { background: #edf1f7; border-color: #edf1f7; }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.34); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f5c52b, #e3a700);
+      color: #0b0e13; border-color: transparent;
+      box-shadow: 0 10px 30px rgba(240, 185, 11, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 36px rgba(240, 185, 11, 0.42); }
 
-    .media-frame {
-      border-radius: 12px; overflow: hidden;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    .hero-frame {
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(240, 185, 11, 0.12);
+      background: #0a0d13;
     }
-    .media-frame img { display: block; width: 100%; height: auto; }
+    .hero-frame img { display: block; width: 100%; height: auto; }
+
+    /* Trust strip */
+    .trust-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px;
+      margin-top: 28px; color: var(--dim); font-size: 13.5px; font-weight: 500;
+    }
+    .trust-strip strong { color: var(--muted); }
 
     /* Sections */
-    section { padding: 64px 0; border-top: 1px solid var(--border); }
-    .sec-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); margin-bottom: 8px; font-weight: 600; }
-    h2 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
-    .sec-desc { color: var(--muted); max-width: 660px; margin-bottom: 32px; font-size: 15px; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    @media (max-width: 860px) {
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .nav-links .hide-sm { display: none; }
+    section { padding: 84px 0; border-top: 1px solid var(--border); }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+    .sec-kicker {
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
     }
+    h2 {
+      font-size: clamp(26px, 3.6vw, 40px); font-weight: 750;
+      letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 14px;
+    }
+    .sec-desc { color: var(--muted); font-size: 16px; }
 
-    .card {
+    /* Pain vs Gain Comparison */
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .compare-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 20px 22px;
+      border-radius: 14px; padding: 28px;
     }
-    .card h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; }
-    .card p { font-size: 13.8px; color: var(--muted); }
-    .tag {
-      display: inline-block; font-family: var(--mono); font-size: 11px;
-      padding: 2px 7px; border-radius: 4px; margin-bottom: 10px;
-      border: 1px solid var(--border-strong); color: var(--cyan); background: rgba(109,169,207,0.08);
+    .compare-card.good {
+      background: linear-gradient(160deg, rgba(0, 229, 153, 0.08), rgba(17, 22, 32, 0.92));
+      border-color: rgba(0, 229, 153, 0.28);
     }
-    .tag.safe { color: var(--green); background: rgba(90,179,141,0.09); }
-    .tag.warn { color: var(--amber); background: rgba(212,169,100,0.09); }
+    .compare-card h3 { font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .compare-list { list-style: none; display: grid; gap: 13px; font-size: 14.8px; color: var(--muted); }
+    .compare-list li { display: flex; gap: 10px; align-items: flex-start; }
+    .compare-list strong { color: var(--text); }
 
-    /* Code blocks */
+    /* Live Chat Demo Box */
+    .chat-demo {
+      max-width: 820px; margin: 36px auto 0;
+      background: linear-gradient(180deg, #111622, #0c1018);
+      border: 1px solid var(--border-hi); border-radius: 16px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .chat-msg { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    .chat-msg:last-child { margin-bottom: 0; }
+    .chat-who { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--dim); }
+    .chat-who.ai { color: var(--emerald); }
+    .chat-bubble {
+      padding: 14px 18px; border-radius: 12px; font-size: 14.5px; line-height: 1.65;
+    }
+    .chat-bubble.user { background: rgba(240, 185, 11, 0.11); border: 1px solid rgba(240, 185, 11, 0.24); color: #fff6d6; }
+    .chat-bubble.ai { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text); }
+    .chat-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .cbadge {
+      font-family: var(--mono); font-size: 12px; padding: 3px 9px; border-radius: 6px;
+      background: rgba(0, 229, 153, 0.12); color: var(--emerald); border: 1px solid rgba(0, 229, 153, 0.28);
+    }
+
+    /* Install Tabs */
+    .install-wrap { max-width: 820px; margin: 0 auto; }
+    .tab-bar { display: flex; gap: 10px; margin-bottom: 14px; justify-content: center; }
+    .tab-btn {
+      padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border-hi);
+      background: var(--card-solid); color: var(--muted); font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: var(--sans);
+    }
+    .tab-btn.active { background: var(--text); color: #090c10; border-color: var(--text); }
     .code-box {
-      background: #12151b; border: 1px solid var(--border-strong);
-      border-radius: 10px; overflow: hidden;
+      background: #0b0e14; border: 1px solid var(--border-hi);
+      border-radius: 12px; overflow: hidden;
     }
     .code-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; border-bottom: 1px solid var(--border);
-      font-size: 12px; color: var(--muted); font-family: var(--mono);
+      padding: 11px 16px; border-bottom: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted); font-family: var(--mono);
     }
     .copy-btn {
-      background: var(--card); border: 1px solid var(--border-strong);
-      color: var(--text); border-radius: 5px; padding: 3px 9px;
-      font-size: 11.5px; cursor: pointer; font-family: var(--sans);
+      background: rgba(240, 185, 11, 0.14); color: var(--gold);
+      border: 1px solid rgba(240, 185, 11, 0.35); border-radius: 6px;
+      padding: 4px 12px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans);
     }
-    .copy-btn:hover { border-color: var(--muted); }
+    .copy-btn:hover { background: rgba(240, 185, 11, 0.25); }
     pre {
-      padding: 16px; overflow-x: auto; font-family: var(--mono);
-      font-size: 12.8px; line-height: 1.65; color: #cfd6e0;
+      padding: 20px; overflow-x: auto; font-family: var(--mono);
+      font-size: 13.5px; line-height: 1.75; color: #dbe4f2;
     }
+    .steps-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+    .step-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
+    }
+    .step-num { font-family: var(--mono); font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 6px; }
+    .step-card h4 { font-size: 15px; margin-bottom: 6px; }
+    .step-card p { font-size: 13.5px; color: var(--muted); }
 
-    /* Footer */
     footer {
-      border-top: 1px solid var(--border); padding: 36px 0 48px;
-      color: var(--dim); font-size: 13px;
+      border-top: 1px solid var(--border); padding: 40px 0 56px;
+      color: var(--dim); font-size: 13px; text-align: center;
     }
-    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    @media (max-width: 820px) {
+      .compare-grid, .steps-3 { grid-template-columns: 1fr; }
+      .nav-links .hide-sm { display: none; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="container nav">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <span class="brand-mark"></span>
         <span>Binance Agent Desk</span>
       </div>
       <div class="nav-links">
-        <a class="hide-sm" href="#guardrails" data-en="Guardrails" data-zh="风控护栏">Guardrails</a>
-        <a class="hide-sm" href="#cockpit" data-en="Cockpit" data-zh="驾驶舱">Cockpit</a>
-        <a class="hide-sm" href="#architecture" data-en="Architecture" data-zh="系统架构">Architecture</a>
-        <a class="hide-sm" href="#install" data-en="Quick Start" data-zh="一键安装">Quick Start</a>
-        <button class="lang-btn" id="langToggle" type="button">中文</button>
+        <a class="hide-sm" href="#why" data-zh="解决什么痛点" data-en="Why It Matters">解决什么痛点</a>
+        <a class="hide-sm" href="#workflow" data-zh="怎么用" data-en="How It Works">怎么用</a>
+        <a class="hide-sm" href="#cockpit" data-zh="驾驶舱" data-en="Cockpit">驾驶舱</a>
+        <a class="hide-sm" href="#safety" data-zh="四重风控" data-en="Safety Locks">四重风控</a>
+        <a class="nav-cta" href="#install" data-zh="60 秒安装" data-en="Quick Start">60 秒安装</a>
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
       </div>
     </div>
   </header>
 
   <main>
     <div class="container hero">
-      <div class="eyebrow">
-        <span>MIT Open Source</span> · <em style="font-style:normal" data-en="MCP Native · Read-Only &amp; Testnet by Default" data-zh="原生 MCP · 默认只读与测试网起步">MCP Native · Read-Only &amp; Testnet by Default</em>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span data-zh="MIT 免费开源 · 默认只读 + 模拟测试网 · 0 抽成" data-en="MIT Open Source · Read-Only &amp; Testnet Default">MIT 免费开源 · 默认只读 + 模拟测试网 · 0 抽成</span>
       </div>
-      <h1 data-en="Deterministic risk guardrails and MCP terminal for AI trading agents." data-zh="为 AI 交易 Agent 打造的确定性风控执行终端与 MCP 服务器。">
-        Deterministic risk guardrails and MCP terminal for AI trading agents.
+      <h1 data-zh="让你的 AI 真正帮你盯盘、控险、做交易" data-en="Turn Your AI Into a Risk-Guarded Binance Trading Desk">
+        让你的 AI 真正帮你盯盘、控险、做交易
       </h1>
-      <p class="lead" data-en="Separate LLM reasoning from exchange execution. Binance Agent Desk gives Claude Code, Cursor, Codex, and Antigravity objective market facts, immutable pre-decision cards, mandatory exchange-side hard stop-losses, and a local 8890 WebSocket cockpit." data-zh="将大模型推理与交易所实盘执行彻底解耦。Binance Agent Desk 为 Claude Code、Cursor、Codex 与 Antigravity 提供纯客观市场事实层、决策前记录卡、强制交易所端硬止损与本地 8890 WebSocket 驾驶舱。">
-        Separate LLM reasoning from exchange execution. Binance Agent Desk gives Claude Code, Cursor, Codex, and Antigravity objective market facts, immutable pre-decision cards, mandatory exchange-side hard stop-losses, and a local 8890 WebSocket cockpit.
+      <p class="lead" data-zh="不懂量化代码也没关系。装上它，用聊天的方式指挥 Claude、Cursor、Codex 或 Antigravity——实时拉盘口、精算手数与盈亏比，并在成交 3 秒内把硬止损锁死在币安云端。" data-zh-orig="1" data-en="No quant code required. Connect Claude, Cursor, Codex, or Antigravity to live Binance orderbooks, exact risk sizing, and automatic 3-second exchange-side stop-loss protection.">
+        不懂量化代码也没关系。装上它，用聊天的方式指挥 Claude、Cursor、Codex 或 Antigravity——实时拉盘口、精算手数与盈亏比，并在成交 3 秒内把硬止损锁死在币安云端。
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#install" data-en="One-Click Install" data-zh="60 秒一键安装">One-Click Install</a>
-        <a class="btn" href="https://github.com/BigFier/binance-agent-desk" target="_blank" rel="noopener" data-en="View on GitHub" data-zh="前往 GitHub 仓库">View on GitHub</a>
-        <a class="btn" href="https://github.com/BigFier/binance-agent-desk/blob/main/docs/AGENT_ADAPTERS.md" target="_blank" rel="noopener" data-en="MCP &amp; Agent Setup" data-zh="MCP 与 Agent 接入">MCP &amp; Agent Setup</a>
+        <a class="btn btn-primary" href="#install" data-zh="⚡ 60 秒一键安装" data-en="⚡ 60-Second Install">⚡ 60 秒一键安装</a>
+        <a class="btn" href="https://github.com/BigFier/binance-agent-desk" target="_blank" rel="noopener" data-zh="⭐ 前往 GitHub 仓库" data-en="⭐ Star on GitHub">⭐ 前往 GitHub 仓库</a>
       </div>
-      <div class="media-frame">
-        <img src="assets/hero-banner.jpg" alt="Binance Agent Desk Hero" />
+      <div class="hero-frame">
+        <img src="assets/hero-banner.jpg" alt="Binance Agent Desk 主视觉" />
+      </div>
+      <div class="trust-strip">
+        <span><strong data-zh="原生支持：" data-en="Works With:">原生支持：</strong> Claude Code · Claude Desktop · Cursor · Codex · Antigravity</span>
+        <span>·</span>
+        <span data-zh="100% 本地运行，API 密钥绝不上传云端" data-en="100% Local Runtime · Keys Never Leave Your Machine">100% 本地运行，API 密钥绝不上传云端</span>
       </div>
     </div>
 
-    <section id="guardrails">
+    <section id="why">
       <div class="container">
-        <div class="sec-kicker" data-en="Safety Architecture" data-zh="物理风控架构">Safety Architecture</div>
-        <h2 data-en="Hard limits live in Python, not in prompts." data-zh="硬底线写在代码层，不靠提示词祈祷。">Hard limits live in Python, not in prompts.</h2>
-        <p class="sec-desc" data-en="Every order passes through canonical sizing, risk recalculation, and exchange-side protection before touching Binance." data-zh="每一笔订单在发往币安前，都必须经过统一口径定仓、风险重算与交易所端硬保护校验。">
-          Every order passes through canonical sizing, risk recalculation, and exchange-side protection before touching Binance.
-        </p>
-        <div class="grid-3">
-          <div class="card">
-            <span class="tag safe">ZERO NAKED POSITIONS</span>
-            <h3 data-en="Mandatory Exchange Hard SL" data-zh="强制交易所端硬止损">Mandatory Exchange Hard SL</h3>
-            <p data-en="Every live entry requires an exchange-side STOP_MARKET closePosition=True order and 3-second fill watcher. Any unprotected position locks new autonomous entries." data-zh="任何实盘入场均配套交易所端 STOP_MARKET closePosition=True 硬止损与 3 秒成交守护；检测到裸仓立即锁定自主新开。">
-              Every live entry requires an exchange-side STOP_MARKET closePosition=True order and 3-second fill watcher. Any unprotected position locks new autonomous entries.
-            </p>
+        <div class="sec-head">
+          <div class="sec-kicker" data-zh="告别踩坑" data-en="THE PROBLEM">告别踩坑</div>
+          <h2 data-zh="为什么不能把交易所直接裸接给 AI？" data-en="Why Raw AI Trading Fails—And How We Fix It">为什么不能把交易所直接裸接给 AI？</h2>
+          <p class="sec-desc" data-zh="真正亏大钱的往往不是看错方向，而是忘挂止损、算错仓位、或者半夜情绪上头。" data-en="Most blowups happen from missing stop-losses, wrong sizing, or emotional tilt—not bad ideas.">
+            真正亏大钱的往往不是看错方向，而是忘挂止损、算错仓位、或者半夜情绪上头。
+          </p>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h3><span style="color:var(--rose)">✕</span> <span data-zh="以前：手动熬夜 / 裸问 AI" data-en="Before: Manual Tilt / Raw Chat">以前：手动熬夜 / 裸问 AI</span></h3>
+            <ul class="compare-list">
+              <li><span>•</span><span data-zh="截一张 K 线图问 AI，它只能模糊猜方向，算不出精确手数与手续费磨损" data-en="Pasting screenshots gives vague opinions with no real sizing or fee math">截一张 K 线图问 AI，它只能模糊猜方向，算不出精确手数与手续费磨损</span></li>
+              <li><span>•</span><span data-zh="困得睡着忘设止损，半夜一根插针直接爆仓清零" data-en="Fall asleep without an exchange stop-loss and get liquidated overnight">困得睡着忘设止损，半夜一根插针直接爆仓清零</span></li>
+              <li><span>•</span><span data-zh="亏了一单忍不住翻倍补仓扛单，把几十 U 小亏拖成大亏" data-en="Revenge-adding on losers turns a small scratch into a blown account">亏了一单忍不住翻倍补仓扛单，把几十 U 小亏拖成大亏</span></li>
+              <li><span>•</span><span data-zh="复盘一团浆糊，搞不清到底是策略行还是运气好" data-en="Zero structured logs to tell real skill from luck">复盘一团浆糊，搞不清到底是策略行还是运气好</span></li>
+            </ul>
           </div>
-          <div class="card">
-            <span class="tag">ZERO BIAS</span>
-            <h3 data-en="Objective Facts &amp; Pre-Decision Cards" data-zh="纯客观事实层与决策卡">Objective Facts &amp; Pre-Decision Cards</h3>
-            <p data-en="Raw OHLCV, EMA/ATR structure, spread, OI delta, and funding rates with no hidden directional score. Lock parallel LONG / SHORT / WAIT hypotheses before execution." data-zh="输出无方向偏置的多周期结构、点差、OI 与资金费率；开仓或观望前锁定三假设记录卡，下单前校验参数漂移。">
-              Raw OHLCV, EMA/ATR structure, spread, OI delta, and funding rates with no hidden directional score. Lock parallel LONG / SHORT / WAIT hypotheses before execution.
-            </p>
+          <div class="compare-card good">
+            <h3><span style="color:var(--emerald)">✓</span> <span data-zh="现在：装上 Binance Agent Desk" data-en="Now: With Binance Agent Desk">现在：装上 Binance Agent Desk</span></h3>
+            <ul class="compare-list">
+              <li><span>•</span><span><strong data-zh="实时盘口 + 精确算账：" data-en="Live Orderbook Math: ">实时盘口 + 精确算账：</strong><span data-zh="说“最多亏 20U”，AI 自动按止损距离反算准确手数和扣费净盈亏比" data-en="Say 'risk $20 max' and your AI computes exact size, margin, and net R:R">说“最多亏 20U”，AI 自动按止损距离反算准确手数和扣费净盈亏比</span></span></li>
+              <li><span>•</span><span><strong data-zh="3 秒云端硬止损：" data-en="3-Second Hard SL: ">3 秒云端硬止损：</strong><span data-zh="挂单成交后 3 秒内自动在币安挂齐硬止损与分批止盈，关机断网照样保命" data-en="Mounts STOP_MARKET closePosition=True on Binance immediately after fill">挂单成交后 3 秒内自动在币安挂齐硬止损与分批止盈，关机断网照样保命</span></span></li>
+              <li><span>•</span><span><strong data-zh="物理级风控拒单：" data-en="Hard Python Locks: ">物理级风控拒单：</strong><span data-zh="超单笔上限、超杠杆、触及当日亏损红线，代码直接拦截，上头也点不出去" data-en="Oversized orders and daily loss limits are rejected in code automatically">超单笔上限、超杠杆、触及当日亏损红线，代码直接拦截，上头也点不出去</span></span></li>
+              <li><span>•</span><span><strong data-zh="AI / 手动自动分账：" data-en="Clean Attribution: ">AI / 手动自动分账：</strong><span data-zh="每笔决策自动留档，账本把 AI 单和你的手动单清清楚楚分开算" data-en="Every decision is logged and realized PnL splits cleanly across AI vs Manual">每笔决策自动留档，账本把 AI 单和你的手动单清清楚楚分开算</span></span></li>
+            </ul>
           </div>
-          <div class="card">
-            <span class="tag warn">MULTI-AGENT READY</span>
-            <h3 data-en="Zero-Dependency MCP Server" data-zh="零外部重依赖 MCP 服务">Zero-Dependency MCP Server</h3>
-            <p data-en="Built-in JSON-RPC 2.0 stdio server (`desk-mcp`) plus `desk agent-init` adapters for Claude Code, Claude Desktop, Cursor, Codex, and Antigravity." data-zh="内置标准 JSON-RPC 2.0 stdio MCP 服务（desk-mcp），一条命令为 Claude Code、Cursor、Codex 与 Antigravity 生成规则与配置。">
-              Built-in JSON-RPC 2.0 stdio server (`desk-mcp`) plus `desk agent-init` adapters for Claude Code, Claude Desktop, Cursor, Codex, and Antigravity.
-            </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-zh="极简体验" data-en="HOW IT WORKS">极简体验</div>
+          <h2 data-zh="像聊天一样指挥 AI 交易" data-en="Just Tell Your AI What You Want">像聊天一样指挥 AI 交易</h2>
+          <p class="sec-desc" data-zh="不需要背命令、不需要懂接口参数，说人话就行。" data-en="No API plumbing, no boilerplate scripts—just talk in plain language.">
+            不需要背命令、不需要懂接口参数，说人话就行。
+          </p>
+        </div>
+        <div class="hero-frame">
+          <img src="assets/workflow-showcase.jpg" alt="三步工作流展示" />
+        </div>
+        <div class="chat-demo">
+          <div class="chat-msg">
+            <div class="chat-who" data-zh="你（在 Claude / Cursor / Codex 对话框里）" data-en="YOU (in Claude / Cursor / Codex)">你（在 Claude / Cursor / Codex 对话框里）</div>
+            <div class="chat-bubble user" data-zh="“帮我看看 BTC 现在什么位置，如果想在下面支撑位接多、最多只愿意亏 20U，该挂哪、买多少？”" data-en="“Check BTC right now. If I want to long a pullback to support risking at most $20, where should I enter and what size?”">
+              “帮我看看 BTC 现在什么位置，如果想在下面支撑位接多、最多只愿意亏 20U，该挂哪、买多少？”
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-who ai" data-zh="你的 AI 交易员（自动调用 Binance Agent Desk）" data-en="YOUR AI AGENT (via Binance Agent Desk)">你的 AI 交易员（自动调用 Binance Agent Desk）</div>
+            <div class="chat-bubble ai">
+              <span data-zh="已拉取 BTC 实时盘口与多周期结构：现价 64,812，下方 4H 支撑在 64,150，硬止损放前低外侧 63,120（-1.6%）。按 20U 最大亏损反算，建议挂纯限价单 0.019 BTC，目标 67,450，扣完手续费净盈亏比 3.2 : 1。确认后我立刻挂单并启动 3 秒硬止损与自动保本守护。" data-en="Live BTC check complete: Price 64,812, 4H support at 64,150, hard stop at 63,120 (-1.6%). For $20 max risk, place a pure Maker limit buy for 0.019 BTC targeting 67,450 (net 3.2:1 R:R after fees). Say the word and I will place it with 3-second exchange SL + breakeven protection.">
+                已拉取 BTC 实时盘口与多周期结构：现价 64,812，下方 4H 支撑在 64,150，硬止损放前低外侧 63,120（-1.6%）。按 20U 最大亏损反算，建议挂纯限价单 0.019 BTC，目标 67,450，扣完手续费净盈亏比 3.2 : 1。确认后我立刻挂单并启动 3 秒硬止损与自动保本守护。
+              </span>
+              <div class="chat-badges">
+                <span class="cbadge">净盈亏比 3.2 : 1</span>
+                <span class="cbadge">纯 Maker 省手续费</span>
+                <span class="cbadge">3 秒云端硬止损</span>
+                <span class="cbadge">达标自动保本</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -221,59 +344,73 @@
 
     <section id="cockpit">
       <div class="container">
-        <div class="sec-kicker" data-en="Local Observability" data-zh="本地实时驾驶舱">Local Observability</div>
-        <h2 data-en="Single-process WebSocket cockpit on localhost:8890." data-zh="单进程常驻 localhost:8890 WebSocket 驾驶舱。">Single-process WebSocket cockpit on localhost:8890.</h2>
-        <p class="sec-desc" data-en="Runs locally with no external cloud relay. Hosts live User Data &amp; Mark Price streams, interactive K-line SL/TP annotations, 4-state exit policies, and verified SQLite WAL backups." data-zh="纯本地运行、无第三方云端中转，常驻托管实时账户/标记价 WebSocket、交互式 K 线画线标注、4 态单硬损退出引擎与 SQLite WAL 自动备份。">
-          Runs locally with no external cloud relay. Hosts live User Data &amp; Mark Price streams, interactive K-line SL/TP annotations, 4-state exit policies, and verified SQLite WAL backups.
-        </p>
-        <div class="media-frame">
-          <img src="assets/cockpit-showcase.jpg" alt="Local WebSocket Cockpit" />
+        <div class="sec-head">
+          <div class="sec-kicker" data-zh="本地可视化终端" data-en="LOCAL COCKPIT">本地可视化终端</div>
+          <h2 data-zh="自带媲美专业终端的本地实时驾驶舱" data-en="Pro-Grade Local Real-Time Cockpit Included">自带媲美专业终端的本地实时驾驶舱</h2>
+          <p class="sec-desc" data-zh="浏览器打开 localhost:8890，实时 K 线、AI 挂单画线、0 裸仓监控与一键平仓尽收眼底。" data-en="Open localhost:8890 for live WebSocket charts, AI SL/TP overlays, zero-naked-position monitoring, and instant backups.">
+            浏览器打开 localhost:8890，实时 K 线、AI 挂单画线、0 裸仓监控与一键平仓尽收眼底。
+          </p>
+        </div>
+        <div class="hero-frame">
+          <img src="assets/cockpit-showcase.jpg" alt="本地实时驾驶舱界面" />
         </div>
       </div>
     </section>
 
-    <section id="architecture">
+    <section id="safety">
       <div class="container">
-        <div class="sec-kicker" data-en="System Design" data-zh="系统架构">System Design</div>
-        <h2 data-en="Clean separation between reasoning, guardrails, and exchange I/O." data-zh="推理、风控与交易所 I/O 清晰解耦。">Clean separation between reasoning, guardrails, and exchange I/O.</h2>
-        <p class="sec-desc" data-en="Every decision, fill, and backup is persisted to local SQLite WAL with strict AI vs. USER attribution." data-zh="所有事实快照、决策卡、成交分账与自动备份均落盘本地 SQLite WAL，严分 AI / USER / MIXED 归因。">
-          Every decision, fill, and backup is persisted to local SQLite WAL with strict AI vs. USER attribution.
-        </p>
-        <div class="media-frame">
-          <img src="assets/architecture-diagram.jpg" alt="System Architecture Diagram" />
+        <div class="sec-head">
+          <div class="sec-kicker" data-zh="物理安全锁" data-en="IRONCLAD SAFETY">物理安全锁</div>
+          <h2 data-zh="为什么敢放心交给 AI？四重安全锁写死在底层" data-en="Four Physical Guardrails Hard-Coded in Python">为什么敢放心交给 AI？四重安全锁写死在底层</h2>
+          <p class="sec-desc" data-zh="不靠提示词“求 AI 别乱下单”，所有红线都在本地代码层强拦截。" data-en="Safety never relies on prompt wishes—every ceiling is enforced deterministically before orders leave your computer.">
+            不靠提示词“求 AI 别乱下单”，所有红线都在本地代码层强拦截。
+          </p>
+        </div>
+        <div class="hero-frame">
+          <img src="assets/guardrails-showcase.jpg" alt="四重物理风控矩阵" />
         </div>
       </div>
     </section>
 
     <section id="install">
       <div class="container">
-        <div class="sec-kicker" data-en="Quick Start" data-zh="快速上手">Quick Start</div>
-        <h2 data-en="Up and running in 60 seconds." data-zh="60 秒完成安装、配置与 Agent 接入。">Up and running in 60 seconds.</h2>
-        <p class="sec-desc" data-en="Ships locked to BINANCE_TESTNET=true and ALLOW_TRADING=false. Never enable withdrawal permissions on any API key." data-zh="出厂默认锁定 BINANCE_TESTNET=true 与 ALLOW_TRADING=false。切勿为 API 密钥开启提现权限。">
-          Ships locked to BINANCE_TESTNET=true and ALLOW_TRADING=false. Never enable withdrawal permissions on any API key.
-        </p>
-        <div class="grid-2">
-          <div class="code-box">
-            <div class="code-head">
-              <span>Windows (PowerShell)</span>
-              <button class="copy-btn" data-copy="winCode" type="button">Copy</button>
-            </div>
-            <pre id="winCode">git clone https://github.com/BigFier/binance-agent-desk.git
-cd binance-agent-desk
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-.\.venv\Scripts\desk.exe doctor
-.\.venv\Scripts\desk.exe cockpit --port 8890</pre>
+        <div class="sec-head">
+          <div class="sec-kicker" data-zh="60 秒上线" data-en="QUICK START">60 秒上线</div>
+          <h2 data-zh="复制粘贴，三步把你的 AI 交易台跑起来" data-en="Up and Running in 60 Seconds">复制粘贴，三步把你的 AI 交易台跑起来</h2>
+          <p class="sec-desc" data-zh="出厂默认测试网 + 只读模式，零风险先体验，跑熟了再开实盘。" data-en="Defaults to Testnet + Read-Only mode so you can test safely before risking a single dollar.">
+            出厂默认测试网 + 只读模式，零风险先体验，跑熟了再开实盘。
+          </p>
+        </div>
+        <div class="install-wrap">
+          <div class="tab-bar">
+            <button class="tab-btn active" id="tabWin" type="button">Windows (PowerShell)</button>
+            <button class="tab-btn" id="tabUnix" type="button">macOS / Linux</button>
           </div>
           <div class="code-box">
             <div class="code-head">
-              <span>macOS / Linux (Bash)</span>
-              <button class="copy-btn" data-copy="unixCode" type="button">Copy</button>
+              <span id="codeLabel">Windows PowerShell · 一键安装并启动配置向导</span>
+              <button class="copy-btn" id="copyCmd" type="button" data-zh="复制命令" data-en="Copy">复制命令</button>
             </div>
-            <pre id="unixCode">git clone https://github.com/BigFier/binance-agent-desk.git
+            <pre id="installPre">git clone https://github.com/BigFier/binance-agent-desk.git
 cd binance-agent-desk
-chmod +x install.sh &amp;&amp; ./install.sh
-.venv/bin/desk doctor
-.venv/bin/desk cockpit --port 8890</pre>
+powershell -ExecutionPolicy Bypass -File .\install.ps1</pre>
+          </div>
+          <div class="steps-3">
+            <div class="step-card">
+              <div class="step-num">STEP 01</div>
+              <h4 data-zh="一键装环境" data-en="One-Click Install">一键装环境</h4>
+              <p data-zh="脚本自动建虚拟环境、装依赖，不会弄乱你电脑原本的 Python。" data-en="Automatically creates an isolated .venv and installs all tools cleanly.">脚本自动建虚拟环境、装依赖，不会弄乱你电脑原本的 Python。</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">STEP 02</div>
+              <h4 data-zh="跟着向导填 API" data-en="Guided API Setup">跟着向导填 API</h4>
+              <p data-zh="自动弹出交互向导，支持代理探测与测试网体检（严禁开提现权限）。" data-en="Interactive setup wizard with proxy probe and safe read-only defaults.">自动弹出交互向导，支持代理探测与测试网体检（严禁开提现权限）。</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">STEP 03</div>
+              <h4 data-zh="打开 AI 直接开聊" data-en="Chat &amp; Launch Cockpit">打开 AI 直接开聊</h4>
+              <p data-zh="Claude / Cursor / Codex 自动识别工具；运行 desk cockpit 打开实时看板。" data-en="Your AI auto-discovers every tool; run desk cockpit to open localhost:8890.">Claude / Cursor / Codex 自动识别工具；运行 desk cockpit 打开实时看板。</p>
+            </div>
           </div>
         </div>
       </div>
@@ -281,37 +418,57 @@ chmod +x install.sh &amp;&amp; ./install.sh
   </main>
 
   <footer>
-    <div class="container footer-inner">
-      <div>Binance Agent Desk · MIT License</div>
-      <div data-en="Educational &amp; workflow automation software. Perpetual futures carry high risk of loss." data-zh="仅用于工程研究与工作流自动化。永续合约交易存在极高亏损风险，请谨慎使用。">
-        Educational &amp; workflow automation software. Perpetual futures carry high risk of loss.
-      </div>
+    <div class="container">
+      <p style="margin-bottom:8px; color:var(--muted);">Binance Agent Desk · MIT Open Source · <a href="https://github.com/BigFier/binance-agent-desk" style="color:var(--gold)">GitHub</a></p>
+      <p data-zh="风险提示：加密货币永续合约具有极高亏损风险。本项目仅为开源风控与 AI 工具封装，不构成任何投资建议。" data-en="Risk Warning: Perpetual futures carry extreme risk of loss. Open-source engineering tool only—not financial advice.">
+        风险提示：加密货币永续合约具有极高亏损风险。本项目仅为开源风控与 AI 工具封装，不构成任何投资建议。
+      </p>
     </div>
   </footer>
 
   <script>
-    const btn = document.getElementById("langToggle");
-    let lang = "en";
-    btn.addEventListener("click", () => {
-      lang = lang === "en" ? "zh" : "en";
-      btn.textContent = lang === "en" ? "中文" : "EN";
-      document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
-      document.querySelectorAll("[data-en]").forEach((el) => {
-        el.textContent = el.getAttribute(lang === "en" ? "data-en" : "data-zh");
+    const cmds = {
+      win: {
+        labelZh: "Windows PowerShell · 一键安装并启动配置向导",
+        labelEn: "Windows PowerShell · One-Click Install & Setup Wizard",
+        code: "git clone https://github.com/BigFier/binance-agent-desk.git\ncd binance-agent-desk\npowershell -ExecutionPolicy Bypass -File .\\install.ps1"
+      },
+      unix: {
+        labelZh: "macOS / Linux 终端 · 一键安装并启动配置向导",
+        labelEn: "macOS / Linux Terminal · One-Click Install & Setup Wizard",
+        code: "git clone https://github.com/BigFier/binance-agent-desk.git\ncd binance-agent-desk\nchmod +x install.sh && ./install.sh"
+      }
+    };
+    let curOs = "win";
+    let lang = "zh";
+
+    function renderInstall() {
+      document.getElementById("installPre").textContent = cmds[curOs].code;
+      document.getElementById("codeLabel").textContent = lang === "zh" ? cmds[curOs].labelZh : cmds[curOs].labelEn;
+      document.getElementById("tabWin").classList.toggle("active", curOs === "win");
+      document.getElementById("tabUnix").classList.toggle("active", curOs === "unix");
+    }
+
+    document.getElementById("tabWin").addEventListener("click", () => { curOs = "win"; renderInstall(); });
+    document.getElementById("tabUnix").addEventListener("click", () => { curOs = "unix"; renderInstall(); });
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      document.getElementById("langToggle").textContent = lang === "zh" ? "EN" : "中文";
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-zh]").forEach((el) => {
+        el.textContent = el.getAttribute(lang === "zh" ? "data-zh" : "data-en");
       });
+      renderInstall();
     });
 
-    document.querySelectorAll(".copy-btn").forEach((cbtn) => {
-      cbtn.addEventListener("click", async () => {
-        const target = document.getElementById(cbtn.getAttribute("data-copy"));
-        if (!target) return;
-        try {
-          await navigator.clipboard.writeText(target.textContent.trim());
-          const prev = cbtn.textContent;
-          cbtn.textContent = "Copied";
-          setTimeout(() => { cbtn.textContent = prev; }, 1400);
-        } catch {}
-      });
+    document.getElementById("copyCmd").addEventListener("click", async () => {
+      const btn = document.getElementById("copyCmd");
+      try {
+        await navigator.clipboard.writeText(cmds[curOs].code);
+        btn.textContent = lang === "zh" ? "已复制 ✓" : "Copied ✓";
+        setTimeout(() => { btn.textContent = lang === "zh" ? "复制命令" : "Copy"; }, 1500);
+      } catch {}
     });
   </script>
 </body>
