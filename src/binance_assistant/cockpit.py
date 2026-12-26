@@ -2869,6 +2869,7 @@ def run_cockpit(
     host: str = "127.0.0.1",
     port: int = DEFAULT_COCKPIT_PORT,
     settings: Settings | None = None,
+    demo: bool = False,
 ) -> None:
     import uvicorn
 
@@ -2890,7 +2891,12 @@ def run_cockpit(
             sys.stderr = err_fh
         use_custom_log_cfg = True
 
-    app = create_app(settings=settings, port=port)
+    if demo:
+        from .demo_cockpit import create_demo_cockpit_app
+
+        app = create_demo_cockpit_app(port=port)
+    else:
+        app = create_app(settings=settings, port=port)
     if use_custom_log_cfg:
         uvicorn.run(app, host=host, port=port, log_level="info", log_config=None)
     else:

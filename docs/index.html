@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Binance Agent Desk — 让你的 AI 真正帮你盯盘、控险、交易</title>
-  <meta name="description" content="给 Claude / Cursor / Codex / Antigravity 装上一套带物理安全锁的币安合约交易终端。60 秒一键安装，默认只读与测试网起步。" />
+  <title>Binance Agent Desk — AI 24小时全自动托管交易终端 &amp; 实时驾驶舱</title>
+  <meta name="description" content="开源免费的币安合约 AI 全自动托管交易系统：说一句人话，让 Claude / Cursor / Codex / Antigravity 24 小时盯盘、算仓位、挂止损、自动移保本，自带本地实时驾驶舱。" />
   <style>
     :root {
       --bg: #07090d;
-      --bg-elev: #0d1118;
       --card: rgba(20, 25, 34, 0.78);
       --card-solid: #111620;
       --border: rgba(255, 255, 255, 0.08);
@@ -27,8 +26,8 @@
     html { scroll-behavior: smooth; }
     body {
       background:
-        radial-gradient(900px 520px at 50% -80px, rgba(240, 185, 11, 0.11), transparent 62%),
-        radial-gradient(720px 460px at 85% 18%, rgba(0, 229, 153, 0.09), transparent 60%),
+        radial-gradient(960px 540px at 50% -90px, rgba(240, 185, 11, 0.12), transparent 62%),
+        radial-gradient(740px 460px at 84% 16%, rgba(0, 229, 153, 0.09), transparent 60%),
         var(--bg);
       color: var(--text);
       font-family: var(--sans);
@@ -43,7 +42,7 @@
     /* Nav */
     header {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(7, 9, 13, 0.78);
+      background: rgba(7, 9, 13, 0.8);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
@@ -60,14 +59,14 @@
       background: linear-gradient(135deg, var(--gold), var(--emerald));
       border-radius: 2px; box-shadow: 0 0 14px rgba(240, 185, 11, 0.55);
     }
-    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
     .nav-cta {
       padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
       background: rgba(240, 185, 11, 0.14); color: var(--gold);
       border: 1px solid rgba(240, 185, 11, 0.35);
     }
-    .nav-cta:hover { background: rgba(240, 185, 11, 0.22); color: #ffd44d; }
+    .nav-cta:hover { background: rgba(240, 185, 11, 0.24); color: #ffd44d; }
     .lang-btn {
       background: var(--card-solid); color: var(--text);
       border: 1px solid var(--border-hi); border-radius: 7px;
@@ -76,31 +75,31 @@
     .lang-btn:hover { border-color: var(--gold); }
 
     /* Hero */
-    .hero { padding: 78px 0 56px; text-align: center; }
+    .hero { padding: 76px 0 54px; text-align: center; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
+      padding: 6px 15px; border-radius: 999px;
       background: rgba(0, 229, 153, 0.09);
       border: 1px solid rgba(0, 229, 153, 0.28);
       color: var(--emerald); font-size: 12.5px; font-weight: 600;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .pill-dot {
       width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
       box-shadow: 0 0 10px var(--emerald);
     }
     h1 {
-      font-size: clamp(34px, 5.4vw, 60px); line-height: 1.14;
+      font-size: clamp(34px, 5.2vw, 58px); line-height: 1.15;
       font-weight: 800; letter-spacing: -0.03em;
-      max-width: 880px; margin: 0 auto 20px;
+      max-width: 920px; margin: 0 auto 18px;
       background: linear-gradient(180deg, #ffffff 35%, #b8c4d9 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .lead {
       font-size: clamp(16px, 2vw, 19px); color: var(--muted);
-      max-width: 700px; margin: 0 auto 32px;
+      max-width: 740px; margin: 0 auto 30px;
     }
-    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 48px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 44px; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 13px 24px; border-radius: 10px; font-size: 15px; font-weight: 600;
@@ -118,23 +117,20 @@
     .hero-frame {
       border-radius: 16px; overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow:
-        0 30px 90px rgba(0, 0, 0, 0.72),
-        0 0 0 1px rgba(240, 185, 11, 0.12);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(240, 185, 11, 0.12);
       background: #0a0d13;
     }
     .hero-frame img { display: block; width: 100%; height: auto; }
 
-    /* Trust strip */
     .trust-strip {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px;
-      margin-top: 28px; color: var(--dim); font-size: 13.5px; font-weight: 500;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px;
+      margin-top: 26px; color: var(--dim); font-size: 13.5px; font-weight: 500;
     }
     .trust-strip strong { color: var(--muted); }
 
     /* Sections */
     section { padding: 84px 0; border-top: 1px solid var(--border); }
-    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+    .sec-head { text-align: center; max-width: 740px; margin: 0 auto 40px; }
     .sec-kicker {
       font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em;
       text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
@@ -145,7 +141,32 @@
     }
     .sec-desc { color: var(--muted); font-size: 16px; }
 
-    /* Pain vs Gain Comparison */
+    /* Real Cockpit Interactive Switcher */
+    .cockpit-tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px;
+    }
+    .ck-tab {
+      padding: 10px 20px; border-radius: 10px; border: 1px solid var(--border-hi);
+      background: var(--card-solid); color: var(--muted); font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: var(--sans); transition: all 0.16s ease;
+    }
+    .ck-tab.active {
+      background: linear-gradient(135deg, rgba(0, 229, 153, 0.18), rgba(240, 185, 11, 0.14));
+      color: #ffffff; border-color: rgba(0, 229, 153, 0.55);
+      box-shadow: 0 0 24px rgba(0, 229, 153, 0.14);
+    }
+    .real-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 18px; padding: 8px 14px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      font-size: 13px; color: var(--muted);
+    }
+    .real-badge code {
+      font-family: var(--mono); color: var(--gold); background: rgba(240, 185, 11, 0.12);
+      padding: 2px 7px; border-radius: 4px;
+    }
+
+    /* Comparison */
     .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .compare-card {
       background: var(--card); border: 1px solid var(--border);
@@ -160,7 +181,7 @@
     .compare-list li { display: flex; gap: 10px; align-items: flex-start; }
     .compare-list strong { color: var(--text); }
 
-    /* Live Chat Demo Box */
+    /* Chat demo */
     .chat-demo {
       max-width: 820px; margin: 36px auto 0;
       background: linear-gradient(180deg, #111622, #0c1018);
@@ -171,9 +192,7 @@
     .chat-msg:last-child { margin-bottom: 0; }
     .chat-who { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--dim); }
     .chat-who.ai { color: var(--emerald); }
-    .chat-bubble {
-      padding: 14px 18px; border-radius: 12px; font-size: 14.5px; line-height: 1.65;
-    }
+    .chat-bubble { padding: 14px 18px; border-radius: 12px; font-size: 14.5px; line-height: 1.65; }
     .chat-bubble.user { background: rgba(240, 185, 11, 0.11); border: 1px solid rgba(240, 185, 11, 0.24); color: #fff6d6; }
     .chat-bubble.ai { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text); }
     .chat-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -182,7 +201,7 @@
       background: rgba(0, 229, 153, 0.12); color: var(--emerald); border: 1px solid rgba(0, 229, 153, 0.28);
     }
 
-    /* Install Tabs */
+    /* Install */
     .install-wrap { max-width: 820px; margin: 0 auto; }
     .tab-bar { display: flex; gap: 10px; margin-bottom: 14px; justify-content: center; }
     .tab-btn {
@@ -237,10 +256,10 @@
         <span>Binance Agent Desk</span>
       </div>
       <div class="nav-links">
-        <a class="hide-sm" href="#why" data-zh="解决什么痛点" data-en="Why It Matters">解决什么痛点</a>
-        <a class="hide-sm" href="#workflow" data-zh="怎么用" data-en="How It Works">怎么用</a>
-        <a class="hide-sm" href="#cockpit" data-zh="驾驶舱" data-en="Cockpit">驾驶舱</a>
-        <a class="hide-sm" href="#safety" data-zh="四重风控" data-en="Safety Locks">四重风控</a>
+        <a class="hide-sm" href="#cockpit" data-zh="真实驾驶舱" data-en="Live Cockpit">真实驾驶舱</a>
+        <a class="hide-sm" href="#why" data-zh="为什么用 AI 托管" data-en="Why AI Custody">为什么用 AI 托管</a>
+        <a class="hide-sm" href="#workflow" data-zh="三步上手" data-en="How It Works">三步上手</a>
+        <a class="hide-sm" href="#safety" data-zh="四重物理锁" data-en="Safety Locks">四重物理锁</a>
         <a class="nav-cta" href="#install" data-zh="60 秒安装" data-en="Quick Start">60 秒安装</a>
         <button class="lang-btn" id="langToggle" type="button">EN</button>
       </div>
@@ -251,34 +270,65 @@
     <div class="container hero">
       <div class="pill">
         <span class="pill-dot"></span>
-        <span data-zh="MIT 免费开源 · 默认只读 + 模拟测试网 · 0 抽成" data-en="MIT Open Source · Read-Only &amp; Testnet Default">MIT 免费开源 · 默认只读 + 模拟测试网 · 0 抽成</span>
+        <span data-zh="AI 24 小时全自动托管交易 · 免费开源 · 默认测试网只读起步" data-en="24/7 Automated AI Trading &amp; Custody · MIT Open Source · Safe Defaults">AI 24 小时全自动托管交易 · 免费开源 · 默认测试网只读起步</span>
       </div>
-      <h1 data-zh="让你的 AI 真正帮你盯盘、控险、做交易" data-en="Turn Your AI Into a Risk-Guarded Binance Trading Desk">
-        让你的 AI 真正帮你盯盘、控险、做交易
+      <h1 data-zh="把币安合约交给 AI 24 小时全自动托管交易" data-en="24/7 Automated AI Trading &amp; Risk-Guarded Custody on Binance">
+        把币安合约交给 AI 24 小时全自动托管交易
       </h1>
-      <p class="lead" data-zh="不懂量化代码也没关系。装上它，用聊天的方式指挥 Claude、Cursor、Codex 或 Antigravity——实时拉盘口、精算手数与盈亏比，并在成交 3 秒内把硬止损锁死在币安云端。" data-zh-orig="1" data-en="No quant code required. Connect Claude, Cursor, Codex, or Antigravity to live Binance orderbooks, exact risk sizing, and automatic 3-second exchange-side stop-loss protection.">
-        不懂量化代码也没关系。装上它，用聊天的方式指挥 Claude、Cursor、Codex 或 Antigravity——实时拉盘口、精算手数与盈亏比，并在成交 3 秒内把硬止损锁死在币安云端。
+      <p class="lead" data-zh="不懂代码也能玩转自动化交易。一键连接 Claude、Cursor、Codex 或 Antigravity——自动盯盘、精算仓位、纯限价埋伏、3 秒挂死交易所硬止损与自动移保本，自带实时可视化驾驶舱。" data-en="No coding required. Connect Claude, Cursor, Codex, or Antigravity for 24/7 automated market monitoring, exact sizing, 3-second exchange-side stop-losses, auto-breakeven custody, and a real-time local cockpit.">
+        不懂代码也能玩转自动化交易。一键连接 Claude、Cursor、Codex 或 Antigravity——自动盯盘、精算仓位、纯限价埋伏、3 秒挂死交易所硬止损与自动移保本，自带实时可视化驾驶舱。
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#install" data-zh="⚡ 60 秒一键安装" data-en="⚡ 60-Second Install">⚡ 60 秒一键安装</a>
-        <a class="btn" href="https://github.com/BigFier/binance-agent-desk" target="_blank" rel="noopener" data-zh="⭐ 前往 GitHub 仓库" data-en="⭐ Star on GitHub">⭐ 前往 GitHub 仓库</a>
+        <a class="btn btn-primary" href="#install" data-zh="⚡ 60 秒一键部署" data-en="⚡ 60-Second Install">⚡ 60 秒一键部署</a>
+        <a class="btn" href="#cockpit" data-zh="🖥️ 看真实驾驶舱实拍" data-en="🖥️ See Live Cockpit">🖥️ 看真实驾驶舱实拍</a>
+        <a class="btn" href="https://github.com/BigFier/binance-agent-desk" target="_blank" rel="noopener" data-zh="⭐ GitHub 开源仓库" data-en="⭐ Star on GitHub">⭐ GitHub 开源仓库</a>
       </div>
       <div class="hero-frame">
         <img src="assets/hero-banner.jpg" alt="Binance Agent Desk 主视觉" />
       </div>
       <div class="trust-strip">
-        <span><strong data-zh="原生支持：" data-en="Works With:">原生支持：</strong> Claude Code · Claude Desktop · Cursor · Codex · Antigravity</span>
+        <span><strong data-zh="开箱适配：" data-en="Works With:">开箱适配：</strong> Claude Code · Claude Desktop · Cursor · Codex · Antigravity</span>
         <span>·</span>
-        <span data-zh="100% 本地运行，API 密钥绝不上传云端" data-en="100% Local Runtime · Keys Never Leave Your Machine">100% 本地运行，API 密钥绝不上传云端</span>
+        <span data-zh="100% 本地运行 · 密钥绝不上传云端 · 支持零密钥 --demo 体验" data-en="100% Local Runtime · Keys Stay Local · Zero-Key --demo Mode">100% 本地运行 · 密钥绝不上传云端 · 支持零密钥 --demo 体验</span>
       </div>
     </div>
+
+    <!-- REAL LIVE COCKPIT FIRST -->
+    <section id="cockpit">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker" data-zh="真实驾驶舱实拍 · 所见即所得" data-en="ACTUAL LIVE COCKPIT · NO MOCKUPS">真实驾驶舱实拍 · 所见即所得</div>
+          <h2 data-zh="自带本地实时 AI 托管驾驶舱（localhost:8890）" data-en="Built-In Real-Time AI Custody Cockpit (localhost:8890)">自带本地实时 AI 托管驾驶舱（localhost:8890）</h2>
+          <p class="sec-desc" data-zh="不是画出来的概念图——下面两张就是装好后你浏览器里打开的真实界面。点击按钮切换查看「托管总览」与「实时 K 线 AI 画线」。" data-en="Real screenshots captured directly from the local cockpit UI. Toggle between the AI Custody Overview and the Live K-Line Chart with AI overlays.">
+            不是画出来的概念图——下面两张就是装好后你浏览器里打开的真实界面。点击按钮切换查看「托管总览」与「实时 K 线 AI 画线」。
+          </p>
+        </div>
+
+        <div class="cockpit-tabs">
+          <button class="ck-tab active" id="ckTabOverview" type="button" data-zh="📊 实景一：AI 托管总览与槽位风控" data-en="📊 View 1: AI Custody Overview &amp; Risk Bars">📊 实景一：AI 托管总览与槽位风控</button>
+          <button class="ck-tab" id="ckTabChart" type="button" data-zh="📈 实景二：实时 K 线与 AI 自动画线" data-en="📈 View 2: Live K-Line &amp; AI Drawn Overlays">📈 实景二：实时 K 线与 AI 自动画线</button>
+        </div>
+
+        <div class="hero-frame">
+          <img id="cockpitRealImg" src="assets/cockpit-live-real.png" alt="Binance Agent Desk 真实驾驶舱界面实拍" />
+        </div>
+
+        <div style="text-align:center;">
+          <div class="real-badge">
+            <span data-zh="想自己亲手点点看？无需币安 API，装好直接运行" data-en="Want to click around locally with zero API key? Run">想自己亲手点点看？无需币安 API，装好直接运行</span>
+            <code>desk cockpit --demo</code>
+            <span data-zh="5 秒打开同款真实驾驶舱" data-en="to launch this exact cockpit offline">5 秒打开同款真实驾驶舱</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="why">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker" data-zh="告别踩坑" data-en="THE PROBLEM">告别踩坑</div>
-          <h2 data-zh="为什么不能把交易所直接裸接给 AI？" data-en="Why Raw AI Trading Fails—And How We Fix It">为什么不能把交易所直接裸接给 AI？</h2>
-          <p class="sec-desc" data-zh="真正亏大钱的往往不是看错方向，而是忘挂止损、算错仓位、或者半夜情绪上头。" data-en="Most blowups happen from missing stop-losses, wrong sizing, or emotional tilt—not bad ideas.">
+          <div class="sec-kicker" data-zh="AI 托管 vs 手动熬夜" data-en="AI CUSTODY VS MANUAL">AI 托管 vs 手动熬夜</div>
+          <h2 data-zh="告别盯盘焦虑，把纪律和执行交给自动化" data-en="Stop Babysitting Charts—Automate Discipline &amp; Protection">告别盯盘焦虑，把纪律和执行交给自动化</h2>
+          <p class="sec-desc" data-zh="真正亏大钱的往往不是看错方向，而是忘挂止损、算错仓位、或者半夜情绪上头。" data-en="Most losses come from missing stop-losses, bad sizing, or emotional tilt—not bad ideas.">
             真正亏大钱的往往不是看错方向，而是忘挂止损、算错仓位、或者半夜情绪上头。
           </p>
         </div>
@@ -286,19 +336,19 @@
           <div class="compare-card">
             <h3><span style="color:var(--rose)">✕</span> <span data-zh="以前：手动熬夜 / 裸问 AI" data-en="Before: Manual Tilt / Raw Chat">以前：手动熬夜 / 裸问 AI</span></h3>
             <ul class="compare-list">
-              <li><span>•</span><span data-zh="截一张 K 线图问 AI，它只能模糊猜方向，算不出精确手数与手续费磨损" data-en="Pasting screenshots gives vague opinions with no real sizing or fee math">截一张 K 线图问 AI，它只能模糊猜方向，算不出精确手数与手续费磨损</span></li>
+              <li><span>•</span><span data-zh="截 K 线图问 AI，它只能模糊猜方向，算不出精确手数与手续费磨损" data-en="Screenshots give vague chat answers with zero real sizing or fee math">截 K 线图问 AI，它只能模糊猜方向，算不出精确手数与手续费磨损</span></li>
               <li><span>•</span><span data-zh="困得睡着忘设止损，半夜一根插针直接爆仓清零" data-en="Fall asleep without an exchange stop-loss and get liquidated overnight">困得睡着忘设止损，半夜一根插针直接爆仓清零</span></li>
-              <li><span>•</span><span data-zh="亏了一单忍不住翻倍补仓扛单，把几十 U 小亏拖成大亏" data-en="Revenge-adding on losers turns a small scratch into a blown account">亏了一单忍不住翻倍补仓扛单，把几十 U 小亏拖成大亏</span></li>
-              <li><span>•</span><span data-zh="复盘一团浆糊，搞不清到底是策略行还是运气好" data-en="Zero structured logs to tell real skill from luck">复盘一团浆糊，搞不清到底是策略行还是运气好</span></li>
+              <li><span>•</span><span data-zh="浮盈没盯住全回吐，或者亏了一单上头翻倍补仓扛单" data-en="Winners round-trip or tilt-adding turns a scratch into a blowup">浮盈没盯住全回吐，或者亏了一单上头翻倍补仓扛单</span></li>
+              <li><span>•</span><span data-zh="复盘一团浆糊，搞不清到底是 AI 赚的还是自己手痒亏的" data-en="No structured logs separating AI performance from manual clicks">复盘一团浆糊，搞不清到底是 AI 赚的还是自己手痒亏的</span></li>
             </ul>
           </div>
           <div class="compare-card good">
-            <h3><span style="color:var(--emerald)">✓</span> <span data-zh="现在：装上 Binance Agent Desk" data-en="Now: With Binance Agent Desk">现在：装上 Binance Agent Desk</span></h3>
+            <h3><span style="color:var(--emerald)">✓</span> <span data-zh="现在：Binance Agent Desk AI 托管" data-en="Now: Binance Agent Desk AI Custody">现在：Binance Agent Desk AI 托管</span></h3>
             <ul class="compare-list">
-              <li><span>•</span><span><strong data-zh="实时盘口 + 精确算账：" data-en="Live Orderbook Math: ">实时盘口 + 精确算账：</strong><span data-zh="说“最多亏 20U”，AI 自动按止损距离反算准确手数和扣费净盈亏比" data-en="Say 'risk $20 max' and your AI computes exact size, margin, and net R:R">说“最多亏 20U”，AI 自动按止损距离反算准确手数和扣费净盈亏比</span></span></li>
-              <li><span>•</span><span><strong data-zh="3 秒云端硬止损：" data-en="3-Second Hard SL: ">3 秒云端硬止损：</strong><span data-zh="挂单成交后 3 秒内自动在币安挂齐硬止损与分批止盈，关机断网照样保命" data-en="Mounts STOP_MARKET closePosition=True on Binance immediately after fill">挂单成交后 3 秒内自动在币安挂齐硬止损与分批止盈，关机断网照样保命</span></span></li>
-              <li><span>•</span><span><strong data-zh="物理级风控拒单：" data-en="Hard Python Locks: ">物理级风控拒单：</strong><span data-zh="超单笔上限、超杠杆、触及当日亏损红线，代码直接拦截，上头也点不出去" data-en="Oversized orders and daily loss limits are rejected in code automatically">超单笔上限、超杠杆、触及当日亏损红线，代码直接拦截，上头也点不出去</span></span></li>
-              <li><span>•</span><span><strong data-zh="AI / 手动自动分账：" data-en="Clean Attribution: ">AI / 手动自动分账：</strong><span data-zh="每笔决策自动留档，账本把 AI 单和你的手动单清清楚楚分开算" data-en="Every decision is logged and realized PnL splits cleanly across AI vs Manual">每笔决策自动留档，账本把 AI 单和你的手动单清清楚楚分开算</span></span></li>
+              <li><span>•</span><span><strong data-zh="24h 自动巡检与算账：" data-en="24/7 Live Math: ">24h 自动巡检与算账：</strong><span data-zh="说“单笔最多亏 20U”，AI 自动拉盘口反算手数和扣费净盈亏比" data-en="Say 'risk $20 max' and AI computes exact size, margin, and net R:R">说“单笔最多亏 20U”，AI 自动拉盘口反算手数和扣费净盈亏比</span></span></li>
+              <li><span>•</span><span><strong data-zh="3 秒云端硬止损 + 自动保本：" data-en="3s Hard SL + Auto-BE: ">3 秒云端硬止损 + 自动保本：</strong><span data-zh="成交 3 秒自动在币安挂死硬止损，达标自动移保本，关机断网照样安全" data-en="Mounts exchange STOP_MARKET in 3s and moves to breakeven automatically">成交 3 秒自动在币安挂死硬止损，达标自动移保本，关机断网照样安全</span></span></li>
+              <li><span>•</span><span><strong data-zh="物理级风控拒单：" data-en="Hard Python Locks: ">物理级风控拒单：</strong><span data-zh="超单笔上限、超杠杆、当日亏到红线，代码直接物理拦截" data-en="Oversized orders and daily loss limits are rejected in code automatically">超单笔上限、超杠杆、当日亏到红线，代码直接物理拦截</span></span></li>
+              <li><span>•</span><span><strong data-zh="AI / 手动自动分账：" data-en="Clean Attribution: ">AI / 手动自动分账：</strong><span data-zh="每笔决策自动留档，账本把 AI 托管单和手动单清清楚楚分开算" data-en="Every decision is logged and PnL splits cleanly across AI vs Manual">每笔决策自动留档，账本把 AI 托管单和手动单清清楚楚分开算</span></span></li>
             </ul>
           </div>
         </div>
@@ -308,10 +358,10 @@
     <section id="workflow">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-kicker" data-zh="极简体验" data-en="HOW IT WORKS">极简体验</div>
-          <h2 data-zh="像聊天一样指挥 AI 交易" data-en="Just Tell Your AI What You Want">像聊天一样指挥 AI 交易</h2>
-          <p class="sec-desc" data-zh="不需要背命令、不需要懂接口参数，说人话就行。" data-en="No API plumbing, no boilerplate scripts—just talk in plain language.">
-            不需要背命令、不需要懂接口参数，说人话就行。
+          <div class="sec-kicker" data-zh="极简托管体验" data-en="HOW IT WORKS">极简托管体验</div>
+          <h2 data-zh="像聊天一样，三步开启 AI 自动交易托管" data-en="Three Steps to Automated AI Trading">像聊天一样，三步开启 AI 自动交易托管</h2>
+          <p class="sec-desc" data-zh="不需要背命令、不需要懂接口参数，说人话下达托管指令就行。" data-en="No API plumbing or scripts—just talk in plain language.">
+            不需要背命令、不需要懂接口参数，说人话下达托管指令就行。
           </p>
         </div>
         <div class="hero-frame">
@@ -320,39 +370,24 @@
         <div class="chat-demo">
           <div class="chat-msg">
             <div class="chat-who" data-zh="你（在 Claude / Cursor / Codex 对话框里）" data-en="YOU (in Claude / Cursor / Codex)">你（在 Claude / Cursor / Codex 对话框里）</div>
-            <div class="chat-bubble user" data-zh="“帮我看看 BTC 现在什么位置，如果想在下面支撑位接多、最多只愿意亏 20U，该挂哪、买多少？”" data-en="“Check BTC right now. If I want to long a pullback to support risking at most $20, where should I enter and what size?”">
-              “帮我看看 BTC 现在什么位置，如果想在下面支撑位接多、最多只愿意亏 20U，该挂哪、买多少？”
+            <div class="chat-bubble user" data-zh="“帮我盯紧 BTC，回踩 4H 支撑位自动挂纯限价多单，单笔最多只亏 20U，涨到目标先平一半、剩下的自动移保本。”" data-en="“Watch BTC for me. Place a pure Maker buy at 4H support risking at most $20, take half profit at TP1, and move the rest to breakeven automatically.”">
+              “帮我盯紧 BTC，回踩 4H 支撑位自动挂纯限价多单，单笔最多只亏 20U，涨到目标先平一半、剩下的自动移保本。”
             </div>
           </div>
           <div class="chat-msg">
-            <div class="chat-who ai" data-zh="你的 AI 交易员（自动调用 Binance Agent Desk）" data-en="YOUR AI AGENT (via Binance Agent Desk)">你的 AI 交易员（自动调用 Binance Agent Desk）</div>
+            <div class="chat-who ai" data-zh="你的 AI 托管交易员（自动调用 Binance Agent Desk）" data-en="YOUR AI TRADING AGENT (via Binance Agent Desk)">你的 AI 托管交易员（自动调用 Binance Agent Desk）</div>
             <div class="chat-bubble ai">
-              <span data-zh="已拉取 BTC 实时盘口与多周期结构：现价 64,812，下方 4H 支撑在 64,150，硬止损放前低外侧 63,120（-1.6%）。按 20U 最大亏损反算，建议挂纯限价单 0.019 BTC，目标 67,450，扣完手续费净盈亏比 3.2 : 1。确认后我立刻挂单并启动 3 秒硬止损与自动保本守护。" data-en="Live BTC check complete: Price 64,812, 4H support at 64,150, hard stop at 63,120 (-1.6%). For $20 max risk, place a pure Maker limit buy for 0.019 BTC targeting 67,450 (net 3.2:1 R:R after fees). Say the word and I will place it with 3-second exchange SL + breakeven protection.">
-                已拉取 BTC 实时盘口与多周期结构：现价 64,812，下方 4H 支撑在 64,150，硬止损放前低外侧 63,120（-1.6%）。按 20U 最大亏损反算，建议挂纯限价单 0.019 BTC，目标 67,450，扣完手续费净盈亏比 3.2 : 1。确认后我立刻挂单并启动 3 秒硬止损与自动保本守护。
+              <span data-zh="已拉取 BTC 实时盘口与多周期结构：现价 65,420，4H 强支撑在 64,150，硬止损设在 63,450（-1.09%）。按 20U 风险反算挂单量，目标 65,850 / 66,450，扣费净盈亏比 3.3 : 1。风控校验全部通过，已挂纯 Maker 限价单并移交本地 8890 托管引擎 24 小时守护。" data-en="Live BTC check passed: Support 64,150, hard stop 63,450 (-1.09%), TP1 65,850 / TP2 66,450 (net 3.3:1 R:R). Pure Maker limit placed and handed off to the local 8890 daemon for 24/7 hard-SL and auto-breakeven custody.">
+                已拉取 BTC 实时盘口与多周期结构：现价 65,420，4H 强支撑在 64,150，硬止损设在 63,450（-1.09%）。按 20U 风险反算挂单量，目标 65,850 / 66,450，扣费净盈亏比 3.3 : 1。风控校验全部通过，已挂纯 Maker 限价单并移交本地 8890 托管引擎 24 小时守护。
               </span>
               <div class="chat-badges">
-                <span class="cbadge">净盈亏比 3.2 : 1</span>
-                <span class="cbadge">纯 Maker 省手续费</span>
+                <span class="cbadge">24h 自动托管</span>
+                <span class="cbadge">净盈亏比 3.3 : 1</span>
                 <span class="cbadge">3 秒云端硬止损</span>
-                <span class="cbadge">达标自动保本</span>
+                <span class="cbadge">达标自动移保本</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="cockpit">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker" data-zh="本地可视化终端" data-en="LOCAL COCKPIT">本地可视化终端</div>
-          <h2 data-zh="自带媲美专业终端的本地实时驾驶舱" data-en="Pro-Grade Local Real-Time Cockpit Included">自带媲美专业终端的本地实时驾驶舱</h2>
-          <p class="sec-desc" data-zh="浏览器打开 localhost:8890，实时 K 线、AI 挂单画线、0 裸仓监控与一键平仓尽收眼底。" data-en="Open localhost:8890 for live WebSocket charts, AI SL/TP overlays, zero-naked-position monitoring, and instant backups.">
-            浏览器打开 localhost:8890，实时 K 线、AI 挂单画线、0 裸仓监控与一键平仓尽收眼底。
-          </p>
-        </div>
-        <div class="hero-frame">
-          <img src="assets/cockpit-showcase.jpg" alt="本地实时驾驶舱界面" />
         </div>
       </div>
     </section>
@@ -361,9 +396,9 @@
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker" data-zh="物理安全锁" data-en="IRONCLAD SAFETY">物理安全锁</div>
-          <h2 data-zh="为什么敢放心交给 AI？四重安全锁写死在底层" data-en="Four Physical Guardrails Hard-Coded in Python">为什么敢放心交给 AI？四重安全锁写死在底层</h2>
-          <p class="sec-desc" data-zh="不靠提示词“求 AI 别乱下单”，所有红线都在本地代码层强拦截。" data-en="Safety never relies on prompt wishes—every ceiling is enforced deterministically before orders leave your computer.">
-            不靠提示词“求 AI 别乱下单”，所有红线都在本地代码层强拦截。
+          <h2 data-zh="为什么敢放心交给 AI 托管？四重安全锁写死在代码里" data-en="Four Physical Guardrails Hard-Coded in Python">为什么敢放心交给 AI 托管？四重安全锁写死在代码里</h2>
+          <p class="sec-desc" data-zh="不靠提示词“求 AI 别乱下单”，所有红线都在本地程序层强制拦截。" data-en="Safety never relies on prompt wishes—every ceiling is enforced deterministically before orders leave your computer.">
+            不靠提示词“求 AI 别乱下单”，所有红线都在本地程序层强制拦截。
           </p>
         </div>
         <div class="hero-frame">
@@ -376,9 +411,9 @@
       <div class="container">
         <div class="sec-head">
           <div class="sec-kicker" data-zh="60 秒上线" data-en="QUICK START">60 秒上线</div>
-          <h2 data-zh="复制粘贴，三步把你的 AI 交易台跑起来" data-en="Up and Running in 60 Seconds">复制粘贴，三步把你的 AI 交易台跑起来</h2>
-          <p class="sec-desc" data-zh="出厂默认测试网 + 只读模式，零风险先体验，跑熟了再开实盘。" data-en="Defaults to Testnet + Read-Only mode so you can test safely before risking a single dollar.">
-            出厂默认测试网 + 只读模式，零风险先体验，跑熟了再开实盘。
+          <h2 data-zh="复制粘贴，三步把你的 AI 托管交易台跑起来" data-en="Launch Your AI Trading Desk in 60 Seconds">复制粘贴，三步把你的 AI 托管交易台跑起来</h2>
+          <p class="sec-desc" data-zh="出厂默认测试网 + 只读模式，零风险先体验（也支持 desk cockpit --demo 零密钥预览），跑熟了再开实盘。" data-en="Defaults to Testnet + Read-Only mode (plus zero-key desk cockpit --demo) so you can test with zero risk.">
+            出厂默认测试网 + 只读模式，零风险先体验（也支持 desk cockpit --demo 零密钥预览），跑熟了再开实盘。
           </p>
         </div>
         <div class="install-wrap">
@@ -399,17 +434,17 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</pre>
             <div class="step-card">
               <div class="step-num">STEP 01</div>
               <h4 data-zh="一键装环境" data-en="One-Click Install">一键装环境</h4>
-              <p data-zh="脚本自动建虚拟环境、装依赖，不会弄乱你电脑原本的 Python。" data-en="Automatically creates an isolated .venv and installs all tools cleanly.">脚本自动建虚拟环境、装依赖，不会弄乱你电脑原本的 Python。</p>
+              <p data-zh="脚本自动建独立虚拟环境并装好全部工具，不污染电脑原环境。" data-en="Creates an isolated .venv and installs all tools cleanly.">脚本自动建独立虚拟环境并装好全部工具，不污染电脑原环境。</p>
             </div>
             <div class="step-card">
               <div class="step-num">STEP 02</div>
-              <h4 data-zh="跟着向导填 API" data-en="Guided API Setup">跟着向导填 API</h4>
-              <p data-zh="自动弹出交互向导，支持代理探测与测试网体检（严禁开提现权限）。" data-en="Interactive setup wizard with proxy probe and safe read-only defaults.">自动弹出交互向导，支持代理探测与测试网体检（严禁开提现权限）。</p>
+              <h4 data-zh="先看演示或填 API" data-en="Try Demo or Add API">先看演示或填 API</h4>
+              <p data-zh="直接跑 desk cockpit --demo 零密钥体验驾驶舱，或按向导填测试网/实盘 API。" data-en="Run desk cockpit --demo with zero keys, or follow the guided API wizard.">直接跑 desk cockpit --demo 零密钥体验驾驶舱，或按向导填测试网/实盘 API。</p>
             </div>
             <div class="step-card">
               <div class="step-num">STEP 03</div>
-              <h4 data-zh="打开 AI 直接开聊" data-en="Chat &amp; Launch Cockpit">打开 AI 直接开聊</h4>
-              <p data-zh="Claude / Cursor / Codex 自动识别工具；运行 desk cockpit 打开实时看板。" data-en="Your AI auto-discovers every tool; run desk cockpit to open localhost:8890.">Claude / Cursor / Codex 自动识别工具；运行 desk cockpit 打开实时看板。</p>
+              <h4 data-zh="打开 AI 开启托管" data-en="Start AI Custody">打开 AI 开启托管</h4>
+              <p data-zh="Claude / Cursor / Codex 自动识别全套工具，直接聊天即可开启 24h 托管。" data-en="Claude / Cursor / Codex auto-discover all tools for 24/7 custody.">Claude / Cursor / Codex 自动识别全套工具，直接聊天即可开启 24h 托管。</p>
             </div>
           </div>
         </div>
@@ -420,8 +455,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</pre>
   <footer>
     <div class="container">
       <p style="margin-bottom:8px; color:var(--muted);">Binance Agent Desk · MIT Open Source · <a href="https://github.com/BigFier/binance-agent-desk" style="color:var(--gold)">GitHub</a></p>
-      <p data-zh="风险提示：加密货币永续合约具有极高亏损风险。本项目仅为开源风控与 AI 工具封装，不构成任何投资建议。" data-en="Risk Warning: Perpetual futures carry extreme risk of loss. Open-source engineering tool only—not financial advice.">
-        风险提示：加密货币永续合约具有极高亏损风险。本项目仅为开源风控与 AI 工具封装，不构成任何投资建议。
+      <p data-zh="风险提示：加密货币永续合约具有极高亏损风险。本项目仅为开源风控与 AI 托管工具，不构成任何投资建议。" data-en="Risk Warning: Perpetual futures carry extreme risk of loss. Open-source engineering tool only—not financial advice.">
+        风险提示：加密货币永续合约具有极高亏损风险。本项目仅为开源风控与 AI 托管工具，不构成任何投资建议。
       </p>
     </div>
   </footer>
@@ -451,6 +486,20 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1</pre>
 
     document.getElementById("tabWin").addEventListener("click", () => { curOs = "win"; renderInstall(); });
     document.getElementById("tabUnix").addEventListener("click", () => { curOs = "unix"; renderInstall(); });
+
+    const ckImg = document.getElementById("cockpitRealImg");
+    const ckOv = document.getElementById("ckTabOverview");
+    const ckCh = document.getElementById("ckTabChart");
+    ckOv.addEventListener("click", () => {
+      ckImg.src = "assets/cockpit-live-real.png";
+      ckOv.classList.add("active");
+      ckCh.classList.remove("active");
+    });
+    ckCh.addEventListener("click", () => {
+      ckImg.src = "assets/cockpit-live-chart.png";
+      ckCh.classList.add("active");
+      ckOv.classList.remove("active");
+    });
 
     document.getElementById("langToggle").addEventListener("click", () => {
       lang = lang === "zh" ? "en" : "zh";

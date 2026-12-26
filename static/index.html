@@ -5143,6 +5143,9 @@
 
     syncNotifyButton();
     renderToolbars();
+    if (new URLSearchParams(location.search).get('view') === 'chart') {
+      setViewMode('chart');
+    }
     loadOverview(true);
     loadEngineTelemetry(true);
     loadChartAndContext(true);

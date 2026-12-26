@@ -130,3 +130,27 @@ def test_cli_help_renders_without_error() -> None:
     assert "agent-init" in help_text
     assert "mcp-serve" in help_text
 
+
+def test_demo_cockpit_serves_real_ui_and_mock_data(tmp_path: Path) -> None:
+    from fastapi.testclient import TestClient
+    from binance_assistant.demo_cockpit import create_demo_cockpit_app
+
+    app = create_demo_cockpit_app(data_dir=tmp_path / "demo_data", port=8895)
+    client = TestClient(app)
+
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "Binance Agent Desk" in r_home.text
+
+    r_ov = client.get("/api/overview")
+    assert r_ov.status_code == 200
+    ov = r_ov.json()
+    assert ov["total_equity_usdt"] > 10000
+    assert ov["unprotected_positions"] == []
+    assert len(ov["futures_positions"]) == 2
+
+    r_kl = client.get("/api/klines?symbol=BTCUSDT&interval=15m&limit=100")
+    assert r_kl.status_code == 200
+    assert len(r_kl.json()["bars"]) == 100
+
+

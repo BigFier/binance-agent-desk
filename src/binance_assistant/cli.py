@@ -229,6 +229,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ck = sub.add_parser("cockpit", help="启动本地币安可视化看盘与 AI 画图驾驶舱 (默认端口 8890)")
     p_ck.add_argument("--host", default="127.0.0.1")
     p_ck.add_argument("--port", type=int, default=8890)
+    p_ck.add_argument("--demo", action="store_true", help="零密钥离线演示模式（无需币安 API 即可体验完整实时驾驶舱）")
 
     p_ann = sub.add_parser("annotate", help="在驾驶舱 K 线图上绘制 AI 预测路径、入场/止损/止盈与关键位")
     ann_sub = p_ann.add_subparsers(dest="ann_action", required=True)
@@ -836,8 +837,9 @@ def main(argv: list[str] | None = None) -> int:
             return _run_doctor(settings, as_json=args.json)
 
         if args.command == "cockpit":
-            print(f"启动币安 AI 决策驾驶舱: http://{args.host}:{args.port} (按 Ctrl+C 停止)")
-            run_cockpit(host=args.host, port=args.port, settings=settings)
+            mode_tag = " [离线演示模式 · 零 API 密钥]" if args.demo else ""
+            print(f"启动 Binance Agent Desk 实时驾驶舱{mode_tag}: http://{args.host}:{args.port} (按 Ctrl+C 停止)")
+            run_cockpit(host=args.host, port=args.port, settings=settings, demo=bool(args.demo))
             return 0
 
         if args.command == "tg-intel":
