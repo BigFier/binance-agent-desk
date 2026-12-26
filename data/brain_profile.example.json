@@ -1,0 +1,13 @@
+{
+  "account_style": "agent_desk_v8_three_hypothesis_m2_champ",
+  "default_risk_pct": 2.0,
+  "soft_max_risk_pct": 5.0,
+  "prefer_maker": true,
+  "always_attach_exchange_sl": true,
+  "consecutive_loss_hint": 4,
+  "fee_drag_warning_pct": 15.0,
+  "notes": [
+    "Default configuration prioritizes pure Maker GTX entries and mandatory exchange-side STOP_MARKET closePosition=True protection.",
+    "Always evaluate parallel LONG / SHORT / WAIT hypotheses before order submission."
+  ]
+}

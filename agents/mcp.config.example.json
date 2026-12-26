@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "binance-agent-desk": {
+      "command": "/path/to/binance-agent-desk/.venv/bin/python",
+      "args": [
+        "-m",
+        "binance_assistant.mcp_server"
+      ],
+      "cwd": "/path/to/binance-agent-desk",
+      "env": {
+        "PYTHONPATH": "/path/to/binance-agent-desk/src",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

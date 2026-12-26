@@ -1,0 +1,10 @@
+{
+  "_comment": "Copy this file to data/tg_channels.json to enable optional read-only public Telegram channel monitoring. All third-party posts are strictly tagged THIRD_PARTY_UNTRUSTED.",
+  "channels": [
+    {
+      "handle": "example_public_channel",
+      "enabled": false,
+      "note": "Replace with any public t.me/s/<handle> channel and set enabled=true"
+    }
+  ]
+}

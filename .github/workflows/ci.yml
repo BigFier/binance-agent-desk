@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package with dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run release privacy & hygiene audit
+        run: python scripts/audit_release.py
+
+      - name: Run full pytest suite
+        run: pytest -q
+
+      - name: CLI & MCP entrypoint smoke check
+        run: |
+          desk --help > /dev/null
+          python -c "from binance_assistant.mcp_server import DeskMCPServer; s = DeskMCPServer(); r = s.handle_message({'jsonrpc':'2.0','id':1,'method':'tools/list'}); assert len(r['result']['tools']) >= 8"

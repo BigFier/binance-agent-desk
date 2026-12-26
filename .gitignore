@@ -1,0 +1,39 @@
+# Local secrets & user configuration
+.env
+.env.*
+!.env.example
+.mcp.json
+.cursor/mcp.json
+agents/mcp.config.generated.json
+
+# Runtime state, databases, logs, and personal caches
+data/*
+!data/asset_taxonomy.json
+!data/tg_channels.example.json
+!data/brain_profile.example.json
+logs/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.jsonl
+*.log
+*.pid
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

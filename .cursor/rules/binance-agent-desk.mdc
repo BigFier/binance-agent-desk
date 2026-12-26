@@ -1,0 +1,14 @@
+---
+description: Operating rules, safety guardrails, and MCP/CLI workflow for Binance Agent Desk
+globs:
+alwaysApply: true
+---
+
+# Binance Agent Desk — Cursor Agent Rules
+
+1. Never read, log, or transmit `.env` or Binance API credentials.
+2. Always run `desk status` (or MCP `desk_status`) before recommending or placing any order.
+3. Require an exchange-side hard stop (`STOP_MARKET closePosition=True`) on every live position; zero naked exposure.
+4. Pull objective market facts (`desk pulse --view facts --persist-snapshot` or MCP `desk_pulse_facts`) and lock a three-hypothesis pre-decision card before execution.
+5. Respect `ALLOW_TRADING`, `MAX_SINGLE_ORDER_USDT`, `MAX_FUTURES_LEVERAGE`, and daily drawdown limits without exception.
+6. Run `pytest -q` and `python scripts/audit_release.py` after any code change.
